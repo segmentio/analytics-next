@@ -16,6 +16,18 @@ try {
   console.warn('Unable to access localStorage', err)
 }
 
+/**
+ * localStorage.setItem can throw (e.g. QuotaExceededError, or storage disabled).
+ * Persistence is best-effort, so never let a failed write break the caller.
+ */
+function setItem(key: string, value: string): void {
+  try {
+    loc.setItem(key, value)
+  } catch (err) {
+    console.warn(`Unable to persist ${key}, localStorage may be full`, err)
+  }
+}
+
 function persisted(key: string): Context[] {
   const items = loc.getItem(key)
   return (items ? JSON.parse(items) : []).map(
@@ -34,7 +46,7 @@ function persistItems(key: string, items: Context[]): void {
     }
   }, {} as Record<string, Context>)
 
-  loc.setItem(key, JSON.stringify(Object.values(merged)))
+  setItem(key, JSON.stringify(Object.values(merged)))
 }
 
 function seen(key: string): Record<string, number> {
@@ -45,7 +57,7 @@ function seen(key: string): Record<string, number> {
 function persistSeen(key: string, memory: Record<string, number>): void {
   const stored = seen(key)
 
-  loc.setItem(
+  setItem(
     key,
     JSON.stringify({
       ...stored,
@@ -70,7 +82,7 @@ function mutex(key: string, onUnlock: Function, attempt = 0): void {
 
   const allowed = lock === null || expired(lock)
   if (allowed) {
-    loc.setItem(lockKey, JSON.stringify(now() + lockTimeout))
+    setItem(lockKey, JSON.stringify(now() + lockTimeout))
     onUnlock()
     loc.removeItem(lockKey)
     return

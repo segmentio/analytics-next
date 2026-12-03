@@ -225,4 +225,31 @@ describe('Persisted Priority Queue', () => {
       expect(stored.length).toBe(2)
     })
   })
+
+  it('does not throw when localStorage.setItem exceeds the quota', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let onUnload: any = jest.fn()
+    jest
+      .spyOn(window, 'addEventListener')
+      .mockImplementation((evt, handler) => {
+        if (evt === 'pagehide') {
+          onUnload = handler
+        }
+      })
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const setItem = jest
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(() => {
+        throw new DOMException('quota exceeded', 'QuotaExceededError')
+      })
+
+    const queue = new PersistedPriorityQueue(3, key)
+    queue.push(new Context({ type: 'track', event: 'test' }, 'abc'))
+
+    expect(() => onUnload()).not.toThrow()
+    expect(warn).toHaveBeenCalled()
+
+    setItem.mockRestore()
+    warn.mockRestore()
+  })
 })
