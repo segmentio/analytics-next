@@ -734,6 +734,33 @@ describe('Dispatch', () => {
       true
     )
   })
+
+  it('respects metrics.protocol and metrics.host from cdnSettings', async () => {
+    const [ajs] = await AnalyticsBrowser.load({
+      writeKey,
+      cdnSettings: {
+        ...cdnSettingsMinimal,
+        metrics: {
+          flushTimer: 0,
+          host: 'metrics.cdn.io',
+          protocol: 'http',
+        },
+      },
+    })
+
+    const event = await ajs.track('foo')
+
+    recordIntegrationMetric(event, {
+      integrationName: 'foo',
+      methodName: 'bar',
+      type: 'action',
+    })
+
+    await sleep(10)
+    expect(
+      fetchCalls.some((call) => call.url === 'http://metrics.cdn.io/m')
+    ).toBe(true)
+  })
 })
 
 describe('Group', () => {
