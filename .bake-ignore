@@ -1,0 +1,8 @@
+# Paths whose changes skip the staging bake-time check. A commit bypasses the
+# bake only if every file it changes matches a pattern here (gitignore-style,
+# parsed with Helm's ignore rules).
+
+.bake-ignore
+.github/workflows/*
+.claude/review-toolkit.yml
+.claude/rules/*
