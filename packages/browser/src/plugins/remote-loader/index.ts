@@ -238,7 +238,7 @@ async function loadPluginFactory(
         btoa(name).replace(/=/g, '')
       )
       try {
-        await loadScript(obfuscatedURL.replace(defaultCdn, cdn))
+        await loadScript(obfuscatedURL.replace(defaultCdn, cdn), nonceAttr)
       } catch (error) {
         // Due to syncing concerns it is possible that the obfuscated action destination (or requested version) might not exist.
         // We should use the unobfuscated version as a fallback.

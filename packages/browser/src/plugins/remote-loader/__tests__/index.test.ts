@@ -69,8 +69,63 @@ describe('Remote Loader', () => {
     )
     const btoaName = btoa('to').replace(/=/g, '')
     expect(loader.loadScript).toHaveBeenCalledWith(
-      `cdn/path/${btoaName}/file.js`
+      `cdn/path/${btoaName}/file.js`,
+      undefined
     )
+  })
+
+  describe('obfuscate + nonce', () => {
+    const settings = {
+      integrations: cdnSettingsMinimal.integrations,
+      remotePlugins: [
+        {
+          name: 'remote plugin',
+          creationName: 'remote plugin',
+          url: 'cdn/path/to/file.js',
+          libraryName: 'testPlugin',
+          settings: {},
+        },
+      ],
+    }
+    const btoaName = btoa('to').replace(/=/g, '')
+
+    it('passes the nonce to the obfuscated script load', async () => {
+      await remoteLoader(
+        settings,
+        {},
+        {},
+        { obfuscate: true, nonce: 'my-foo-nonce' }
+      )
+
+      expect(loader.loadScript).toHaveBeenCalledWith(
+        `cdn/path/${btoaName}/file.js`,
+        { nonce: 'my-foo-nonce' }
+      )
+    })
+
+    it('passes the nonce to the unobfuscated fallback too', async () => {
+      jest
+        .spyOn(loader, 'loadScript')
+        .mockRejectedValueOnce(new Error('obfuscated bundle missing'))
+
+      await remoteLoader(
+        settings,
+        {},
+        {},
+        { obfuscate: true, nonce: 'my-foo-nonce' }
+      )
+
+      expect(loader.loadScript).toHaveBeenNthCalledWith(
+        1,
+        `cdn/path/${btoaName}/file.js`,
+        { nonce: 'my-foo-nonce' }
+      )
+      expect(loader.loadScript).toHaveBeenNthCalledWith(
+        2,
+        'cdn/path/to/file.js',
+        { nonce: 'my-foo-nonce' }
+      )
+    })
   })
 
   it('should pass the nonce attribute for each remotePlugin load', async () => {

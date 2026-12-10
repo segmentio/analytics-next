@@ -236,6 +236,10 @@ export interface InitOptions {
    * CSP nonce applied to the scripts Analytics.js injects at runtime: device-mode
    * destinations, action destinations, remote middleware, and webpack lazy chunks.
    *
+   * Webpack lazy chunks only receive the nonce in the standalone/UMD (CDN) bundle.
+   * If you consume the npm package through your own bundler, set `__webpack_nonce__`
+   * yourself before loading Analytics.js.
+   *
    * Not covered: scripts injected before `load()` runs, i.e. the AJS 1.0 CSP fallback
    * and the old-browser polyfill in the standalone bundle.
    *
