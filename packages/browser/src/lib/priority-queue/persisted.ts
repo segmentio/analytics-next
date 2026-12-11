@@ -16,6 +16,17 @@ try {
   console.warn('Unable to access localStorage', err)
 }
 
+function safeSetItem(key: string, value: string): boolean {
+  try {
+    loc.setItem(key, value)
+    return true
+  } catch (err) {
+    // e.g. QuotaExceededError (full storage, Safari private mode, etc.)
+    console.warn(`Unable to write to localStorage key "${key}"`, err)
+    return false
+  }
+}
+
 function persisted(key: string): Context[] {
   const items = loc.getItem(key)
   return (items ? JSON.parse(items) : []).map(
@@ -43,7 +54,7 @@ function persistItems(key: string, items: Context[]): string[] {
   }, {} as Record<string, Context>)
 
   const kept = Object.values(merged).slice(-MAX_PERSISTED_ITEMS)
-  loc.setItem(key, JSON.stringify(kept))
+  safeSetItem(key, JSON.stringify(kept))
   return kept.map((item) => item.id)
 }
 
@@ -66,7 +77,7 @@ function persistSeen(
     return acc
   }, {} as Record<string, number>)
 
-  loc.setItem(key, JSON.stringify(pruned))
+  safeSetItem(key, JSON.stringify(pruned))
 }
 
 function remove(key: string): void {
@@ -85,9 +96,12 @@ function mutex(key: string, onUnlock: Function, attempt = 0): void {
 
   const allowed = lock === null || expired(lock)
   if (allowed) {
-    loc.setItem(lockKey, JSON.stringify(now() + lockTimeout))
-    onUnlock()
-    loc.removeItem(lockKey)
+    safeSetItem(lockKey, JSON.stringify(now() + lockTimeout))
+    try {
+      onUnlock()
+    } finally {
+      loc.removeItem(lockKey)
+    }
     return
   }
 

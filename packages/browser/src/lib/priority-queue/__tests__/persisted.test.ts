@@ -225,6 +225,7 @@ describe('Persisted Priority Queue', () => {
       expect(stored.length).toBe(2)
     })
   })
+
   it('caps persisted items, dropping the oldest, and prunes seen', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let onUnload: any = jest.fn()
@@ -254,5 +255,28 @@ describe('Persisted Priority Queue', () => {
     expect(items.map((i: { id: string }) => i.id)).not.toContain('id-0')
     expect(Object.keys(seen)).toHaveLength(MAX_PERSISTED_ITEMS)
     expect(seen['id-0']).toBeUndefined()
+  })
+
+  it('does not throw when localStorage quota is exceeded on pagehide', () => {
+    const handlers: Function[] = []
+    jest
+      .spyOn(window, 'addEventListener')
+      .mockImplementation((evt, handler) => {
+        if (evt === 'pagehide') handlers.push(handler as Function)
+      })
+    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const queue = new PersistedPriorityQueue(3, key)
+    queue.push(new Context({ type: 'track' }, 'a'))
+
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError')
+    })
+
+    expect(() => handlers[0]()).not.toThrow()
+    jest.restoreAllMocks()
+    // lock must be released
+    expect(
+      window.localStorage.getItem(`persisted-queue:v1:${key}:lock`)
+    ).toBeNull()
   })
 })
