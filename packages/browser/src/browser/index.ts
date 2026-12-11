@@ -299,7 +299,7 @@ async function loadAnalytics(
   Stats.initRemoteMetrics({
     ...cdnSettings.metrics,
     host: segmentLoadOptions?.apiHost ?? cdnSettings.metrics?.host,
-    protocol: segmentLoadOptions?.protocol,
+    protocol: segmentLoadOptions?.protocol ?? cdnSettings.metrics?.protocol,
   })
 
   const ctx = await registerPlugins(
