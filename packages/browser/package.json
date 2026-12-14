@@ -58,7 +58,6 @@
     "@segment/facade": "^3.4.9",
     "dset": "^3.1.4",
     "js-cookie": "^3.0.7",
-    "node-fetch": "^2.6.7",
     "tslib": "^2.4.1",
     "unfetch": "^4.1.0"
   },

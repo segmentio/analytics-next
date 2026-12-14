@@ -1,8 +1,16 @@
-const fetcher = jest.fn()
-jest.mock('node-fetch', () => fetcher)
-
 import { Analytics } from '../../../core/analytics'
 import { AnalyticsNode } from '../../..'
+
+const fetcher = jest.fn()
+const realFetch = globalThis.fetch
+
+beforeAll(() => {
+  globalThis.fetch = fetcher
+})
+
+afterAll(() => {
+  globalThis.fetch = realFetch
+})
 
 const myDate = new Date('2016')
 const _Date = Date
