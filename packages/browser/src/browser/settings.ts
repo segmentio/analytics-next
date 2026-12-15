@@ -232,6 +232,10 @@ export interface InitOptions {
   plan?: Plan
   retryQueue?: boolean
   obfuscate?: boolean
+
+  /** Error handling function for when an integration fails */
+  onPluginReadyError?: (error: Error) => Promise<void>
+
   /**
    * CSP nonce applied to the scripts Analytics.js injects at runtime: device-mode
    * destinations, action destinations, remote middleware, and webpack lazy chunks.
