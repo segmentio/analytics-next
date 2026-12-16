@@ -61,6 +61,7 @@
     "lint-staged": "^13.0.0",
     "lodash": "^4.17.21",
     "nock": "^13.3.0",
+    "node-fetch": "^2.6.7",
     "node-gyp": "^9.0.0",
     "prettier": "^2.6.2",
     "ts-jest": "^29.1.1",
