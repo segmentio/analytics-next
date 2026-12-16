@@ -26,6 +26,13 @@ describe('queryString', () => {
         spy.mockRestore()
       })
 
+      it('keeps `=` in `ajs_uid` and `ajs_trait_` values', async () => {
+        const spy = jest.spyOn(analytics, 'identify')
+        await queryString(analytics, '?ajs_uid=dXNlcjE=&ajs_trait_plan=a=b')
+        expect(spy).toHaveBeenCalledWith('dXNlcjE=', { plan: 'a=b' })
+        spy.mockRestore()
+      })
+
       it('applies traits if `ajs_trait_` is present', async () => {
         const spy = jest.spyOn(analytics, 'identify')
         await queryString(analytics, '?ajs_uid=1234&ajs_trait_address=123 St')
@@ -115,6 +122,13 @@ describe('queryString', () => {
         const spy = jest.spyOn(analytics, 'setAnonymousId')
         await queryString(analytics, '?ajs_aid=imbatman&ajs_aid=bruce')
         expect(spy).toHaveBeenCalledWith('bruce')
+        spy.mockRestore()
+      })
+
+      it('keeps `=` in the value', async () => {
+        const spy = jest.spyOn(analytics, 'setAnonymousId')
+        await queryString(analytics, '?ajs_aid=YWJj==')
+        expect(spy).toHaveBeenCalledWith('YWJj==')
         spy.mockRestore()
       })
     })

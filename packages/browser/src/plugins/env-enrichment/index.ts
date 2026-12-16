@@ -46,7 +46,7 @@ function ads(query: string): Ad | undefined {
   const parts = query.split('&')
 
   for (const part of parts) {
-    const [k, v] = part.split('=')
+    const [k, v] = part.split(/=(.*)/)
     if (queryIds[k]) {
       return {
         id: v,
@@ -63,7 +63,7 @@ export function utm(query: string): Campaign {
   query = query.replace(/\?/g, '&')
 
   return query.split('&').reduce((acc, str) => {
-    const [k, v = ''] = str.split('=')
+    const [k, v = ''] = str.split(/=(.*)/)
     if (k.includes('utm_') && k.length > 4) {
       let utmParam = k.slice(4) as keyof Campaign
       if (utmParam === 'campaign') {

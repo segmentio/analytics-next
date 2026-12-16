@@ -162,6 +162,22 @@ describe('Other visitor metadata', () => {
     assert(ctx.event.context.campaign.source === '[Foo]')
   })
 
+  it('should keep `=` in utm values', async () => {
+    const ctx = await analytics.track(
+      'test',
+      {},
+      {
+        context: amendSearchParams('?utm_content=hero%3Dv2=b&utm_term=a=='),
+      }
+    )
+
+    assert(ctx.event)
+    assert(ctx.event.context)
+    assert(ctx.event.context.campaign)
+    assert(ctx.event.context.campaign.content === 'hero=v2=b')
+    assert(ctx.event.context.campaign.term === 'a==')
+  })
+
   it('should guard against undefined utm params', async () => {
     const ctx = await analytics.track(
       'test',
@@ -320,6 +336,21 @@ describe('Other visitor metadata', () => {
       })
     }
   )
+
+  it('should keep `=` in the referrer id', async () => {
+    const ctx = await analytics.track(
+      'test',
+      {},
+      {
+        context: amendSearchParams('?urid=ad123=='),
+      }
+    )
+
+    assert(ctx.event)
+    assert(ctx.event.context)
+    assert(ctx.event.context.referrer)
+    expect(ctx.event.context.referrer.id).toBe('ad123==')
+  })
 
   it('should add .referrer.id and .referrer.type (cookies)', async () => {
     const ctx = await analytics.track(

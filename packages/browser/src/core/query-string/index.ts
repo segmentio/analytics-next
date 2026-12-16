@@ -16,7 +16,7 @@ export function queryString(
   a.href = query
   const parsed = a.search.slice(1)
   const params = parsed.split('&').reduce((acc: QueryStringParams, str) => {
-    const [k, v] = str.split('=')
+    const [k, v] = str.split(/=(.*)/)
     acc[k] = gracefulDecodeURIComponent(v)
     return acc
   }, {})
