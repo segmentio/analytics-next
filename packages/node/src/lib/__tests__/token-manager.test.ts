@@ -51,7 +51,7 @@ const createOAuthError = async (
   ...overrides,
 })
 
-const getTokenManager = () => {
+const getTokenManager = (overrides: Partial<TokenManagerSettings> = {}) => {
   const oauthSettings: TokenManagerSettings = {
     httpClient: testClient,
     maxRetries: 3,
@@ -60,6 +60,7 @@ const getTokenManager = () => {
     keyId: 'keyId',
     scope: 'scope',
     authServer: 'http://127.0.0.1:1234',
+    ...overrides,
   }
 
   return new TokenManager(oauthSettings)
@@ -131,6 +132,17 @@ test('OAuth retry failure', async () => {
   tokenManager.stopPoller()
 
   expect(fetcher).toHaveBeenCalledTimes(3)
+})
+
+test('OAuth failure surfaces without retrying when maxRetries is 0', async () => {
+  fetcher.mockReturnValue(createOAuthError({ status: 500 }))
+
+  const tokenManager = getTokenManager({ maxRetries: 0 })
+
+  await expect(tokenManager.getAccessToken()).rejects.toThrowError('Foo')
+  tokenManager.stopPoller()
+
+  expect(fetcher).toHaveBeenCalledTimes(1)
 })
 
 test('OAuth immediate failure', async () => {

@@ -250,7 +250,7 @@ export class TokenManager implements ITokenManager {
     forceEmitError?: boolean
   }) {
     this.retryCount++
-    if (forceEmitError || this.retryCount % this.maxRetries === 0) {
+    if (forceEmitError || this.retryCount >= this.maxRetries) {
       this.retryCount = 0
       this.tokenEmitter.emit('access_token', { error: error })
     }
