@@ -72,7 +72,7 @@ describe(sourceMiddlewarePlugin, () => {
         })
       )
 
-      expect(type).toEqual(type)
+      expect(type).toEqual('track')
     })
 
     it('cancels the event if `next` is not called', async () => {
